@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uzay Örüntü Macerası - 4. Sınıf | Kerim Aydın</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+body,button{-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+body{background:radial-gradient(circle at top,#1b2735 0%,#090a0f 100%);color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;padding:20px}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#eee,transparent),radial-gradient(2px 2px at 40px 70px,#fff,transparent),radial-gradient(2px 2px at 50px 160px,#ddd,transparent),radial-gradient(2px 2px at 90px 40px,#fff,transparent),radial-gradient(2px 2px at 130px 80px,#fff,transparent);background-size:200px 200px;opacity:.4;z-index:0}
+.game-container{position:relative;z-index:1;width:100%;max-width:1020px;background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border:2px solid rgba(255,255,255,.15);border-radius:28px;padding:30px 30px 48px;box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:center}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid rgba(255,255,255,.1);flex-wrap:wrap;gap:12px}
+.badge{background:rgba(0,210,255,.2);border:2px solid #00d2ff;padding:10px 20px;border-radius:50px;font-size:1.2rem;font-weight:bold;color:#00d2ff}
+.score-badge{background:rgba(255,215,0,.2);border-color:#ffd700;color:#ffd700}
+.lives-badge{background:rgba(255,71,87,.2);border-color:#ff4757;color:#ff4757}
+.teams-panel{display:grid;grid-template-columns:1fr auto 1fr;gap:15px;align-items:center;margin-bottom:22px}
+.team-card{background:rgba(15,23,42,.65);border:2px solid rgba(255,255,255,.15);border-radius:20px;padding:14px 18px;transition:all .25s ease}
+.team-card.active-a{border-color:#38bdf8;box-shadow:0 0 24px rgba(56,189,248,.35);transform:scale(1.02)}
+.team-card.active-b{border-color:#f59e0b;box-shadow:0 0 24px rgba(245,158,11,.35);transform:scale(1.02)}
+.team-name{font-size:1.25rem;font-weight:800;margin-bottom:6px}
+.team-a-title{color:#38bdf8}.team-b-title{color:#fbbf24}
+.team-stats{display:flex;justify-content:space-around;font-size:1.15rem;font-weight:700}
+.turn-pill{background:linear-gradient(90deg,#8b5cf6,#ec4899);padding:12px 20px;border-radius:18px;font-size:1.15rem;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px rgba(139,92,246,.35)}
+.progress-track{width:100%;height:24px;background:rgba(0,0,0,.4);border-radius:15px;margin-bottom:28px;position:relative;border:1px solid rgba(255,255,255,.2)}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#3a7bd5);border-radius:15px;transition:width .5s ease}
+.rocket-icon{position:absolute;top:-12px;left:0%;font-size:2.2rem;transition:left .5s ease;transform:translateX(-50%)}
+.instruction{font-size:1.55rem;margin-bottom:24px;color:#e2e8f0;font-weight:600}
+.pattern-board{display:flex;justify-content:center;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:36px;min-height:120px}
+.pattern-item{width:105px;height:105px;background:linear-gradient(145deg,#232d3f,#18202c);border:3px solid #4a5568;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;box-shadow:0 8px 16px rgba(0,0,0,.3);transition:transform .3s}
+.pattern-item.target{background:rgba(0,210,255,.15);border:3px dashed #00d2ff;color:#00d2ff;animation:pulse 1.5s infinite}
+.pattern-item.correct-anim{background:linear-gradient(145deg,#2ed573,#1e90ff);border-color:#fff;color:#fff;transform:scale(1.1);animation:none}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.options-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:750px;margin:0 auto}
+.option-btn{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border:none;border-bottom:6px solid #1e3a8a;border-radius:20px;padding:25px 15px;font-size:2.3rem;font-weight:bold;color:#fff;cursor:pointer;transition:all .15s;box-shadow:0 10px 20px rgba(0,0,0,.3)}
+.option-btn:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.1)}
+.option-btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px}
+.option-btn.wrong{background:linear-gradient(180deg,#ef4444,#b91c1c);border-bottom-color:#7f1d1d;animation:shake .4s;opacity:.75}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.feedback-bar{margin-top:24px;min-height:45px;font-size:1.35rem;font-weight:bold}
+.hint-btn{margin-top:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#cbd5e1;padding:10px 20px;border-radius:12px;font-size:1.1rem;cursor:pointer;transition:background .2s}
+.hint-btn:hover{background:rgba(255,255,255,.2)}
+.pattern-item.small{font-size:.95rem;padding:4px;text-align:center;word-break:break-word}
+.option-btn.small{font-size:1.4rem}
+.option-btn.right{background:linear-gradient(180deg,#22c55e,#15803d);border-bottom-color:#14532d;opacity:1}
+.overlay-screen{display:flex;flex-direction:column;align-items:center;gap:20px;padding:20px}
+.title{font-size:3rem;background:linear-gradient(90deg,#00d2ff,#ffd700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+.mode-selector{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.mode-btn{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);color:#e2e8f0;font-size:1.25rem;font-weight:700;padding:14px 28px;border-radius:18px;cursor:pointer;transition:all .2s}
+.mode-btn.selected{background:rgba(0,210,255,.22);border-color:#00d2ff;color:#fff;box-shadow:0 0 20px rgba(0,210,255,.25)}
+.team-inputs{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.team-input{background:rgba(15,23,42,.75);border:2px solid rgba(255,255,255,.25);color:#fff;padding:12px 18px;border-radius:14px;font-size:1.15rem;font-weight:600;text-align:center;width:220px}
+.team-input:focus{outline:none;border-color:#00d2ff}
+.big-action-btn{background:linear-gradient(90deg,#10b981,#059669);border:none;border-bottom:6px solid #064e3b;color:#fff;font-size:1.8rem;font-weight:bold;padding:20px 50px;border-radius:50px;cursor:pointer;margin-top:10px;transition:transform .2s}
+.big-action-btn:hover{transform:scale(1.05)}
+.dev-signature{position:absolute;bottom:14px;right:22px;font-size:.95rem;color:rgba(255,255,255,.55);letter-spacing:.5px;background:rgba(0,0,0,.25);padding:5px 14px;border-radius:20px;border:1px solid rgba(0,210,255,.25)}
+.dev-signature span{color:#00d2ff;font-weight:700}
+.hidden{display:none!important}
+@media(max-width:820px){.teams-panel{grid-template-columns:1fr}}
+@media(max-width:700px){
+.options-grid{grid-template-columns:repeat(2,1fr)}
+.pattern-item{width:80px;height:80px;font-size:1.8rem}
+.dev-signature{position:static;margin-top:25px;display:inline-block}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="game-container">
+
+<div id="start-screen" class="overlay-screen">
+<div style="font-size:5rem">🚀🪐🛸</div>
+<h1 class="title">UZAY ÖRÜNTÜ MACERASI</h1>
+<p style="font-size:1.35rem;color:#cbd5e1;max-width:680px">4. Sınıf Uzay Görevi (sayı, harf, gezegen ve bilgi soruları): Tek başına görev yap veya sınıfta iki takım kurup sırayla örüntü şifrelerini çöz!</p>
+<div class="mode-selector">
+<button type="button" id="mode-solo-btn" class="mode-btn selected">👤 Tek Kişilik Mod</button>
+<button type="button" id="mode-team-btn" class="mode-btn">⚔️ 2 Takım Modu (A vs B)</button>
+</div>
+<div id="team-inputs" class="team-inputs hidden">
+<input type="text" id="input-team-a" class="team-input" maxlength="18" placeholder="1. Takım Adı (A Takımı)" value="A Takımı">
+<input type="text" id="input-team-b" class="team-input" maxlength="18" placeholder="2. Takım Adı (B Takımı)" value="B Takımı">
+</div>
+<button type="button" id="start-btn" class="big-action-btn">GÖREVE BAŞLA ▶</button>
+</div>
+
+<div id="play-screen" class="hidden">
+<div class="header">
+<div class="badge" id="level-display">Bölüm: 1 / 12</div>
+<div class="badge score-badge" id="score-display">Puan: 0</div>
+<div class="badge lives-badge" id="lives-display">❤️❤️❤️</div>
+</div>
+<div id="teams-panel" class="teams-panel hidden">
+<div id="team-a-card" class="team-card active-a">
+<div class="team-name team-a-title" id="team-a-label">🅰️ A Takımı</div>
+<div class="team-stats"><span id="team-a-score">Puan: 0</span><span id="team-a-lives">❤️❤️❤️</span></div>
+</div>
+<div id="turn-pill" class="turn-pill">Sıra: A Takımı</div>
+<div id="team-b-card" class="team-card">
+<div class="team-name team-b-title" id="team-b-label">🅱️ B Takımı</div>
+<div class="team-stats"><span id="team-b-score">Puan: 0</span><span id="team-b-lives">❤️❤️❤️</span></div>
+</div>
+</div>
+<div class="progress-track">
+<div class="progress-fill" id="progress-fill"></div>
+<div class="rocket-icon" id="rocket-icon">🚀</div>
+</div>
+<div class="instruction" id="question-text">Örüntünün kuralını bul ve ? yerine gelecek ifadeyi seç:</div>
+<div class="pattern-board" id="pattern-board"></div>
+<div class="options-grid" id="options-grid"></div>
+<div class="feedback-bar" id="feedback-bar"></div>
+<button type="button" id="hint-btn" class="hint-btn">💡 İpucu Göster (puan yarıya düşer)</button>
+</div>
+
+<div id="end-screen" class="overlay-screen hidden">
+<div id="end-emoji" style="font-size:5rem">🏆</div>
+<h1 class="title" id="end-title">TEBRİKLER KAPTAN!</h1>
+<p id="end-summary" style="font-size:1.55rem;color:#e2e8f0;max-width:720px"></p>
+<p style="font-size:1.1rem;color:#94a3b8">Tasarım &amp; Kodlama: <strong style="color:#00d2ff">Kerim Aydın</strong></p>
+<button type="button" id="restart-btn" class="big-action-btn">YENİ OYUN 🔄</button>
+</div>
+
+<div class="dev-signature">Geliştirici: <span>Kerim Aydın</span></div>
+</div>
+
+<script>
+let audioCtx = null;
+
+function playSound(type) {
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.start(now); osc.stop(now + 0.4);
+        } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(200, now);
+            osc.frequency.linearRampToValueAtTime(120, now + 0.3);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+            osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'win') {
+            osc.type = 'sine';
+            [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.12));
+            gain.gain.setValueAtTime(0.3, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            osc.start(now); osc.stop(now + 0.6);
+        }
+    } catch (e) {}
+}
+
+const TOTAL_LEVELS = 12;
+const spaceSymbols = ["🚀", "🛸", "🪐", "⭐", "🌕", "☄️", "🛰️", "👨‍🚀", "🌌", "🌙"];
+
+let gameMode = 'solo';
+let currentLevel = 0;
+let score = 0;
+let lives = 3;
+let activeTeam = 'A';
+let questionStarter = 'A';   // bu soruya hangi takım başladı (sıra rotasyonu için)
+let teamNames = { A: 'A Takımı', B: 'B Takımı' };
+let teamScores = { A: 0, B: 0 };
+let teamLives = { A: 3, B: 3 };
+let questionAttempts = 0;
+let hintUsed = false;
+let isLocked = false;
+let currentQuestion = null;
+const recentSignatures = new Set();
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+function shuffle(arr) {
+    const c = [...arr];
+    for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+}
+
+function generateNumberOptions(correct, unit) {
+    const base = Number(correct);
+    const set = new Set([base]);
+    const u = unit || 1;
+    const deltas = unit ? [-2 * u, -u, u, 2 * u, 3 * u, -3 * u] : [-10, -7, -5, -3, -2, -1, 1, 2, 3, 5, 7, 10];
+    let guards = 0;
+    while (set.size < 4 && guards < 100) {
+        guards++;
+        const cand = base + deltas[randInt(0, deltas.length - 1)];
+        if (Number.isFinite(cand) && cand >= 0 && cand !== base) set.add(cand);
+    }
+    let fb = 1;
+    while (set.size < 4) { set.add(base + fb * u); fb++; }
+    return shuffle([...set]).map(String);
+}
+
+function generateSymbolOptions(correct, pool) {
+    const set = new Set([correct]);
+    let guards = 0;
+    while (set.size < 4 && guards < 100) { guards++; set.add(pool[randInt(0, pool.length - 1)]); }
+    for (const item of pool) { if (set.size >= 4) break; set.add(item); }
+    return shuffle([...set]);
+}
+
+function buildMathQuestion(levelIndex) {
+    // 4. sınıf: artan/azalan sayı örüntüleri, sonra artma+azalma bir arada; 10000'e kadar onar/yüzer/biner
+    const tier = levelIndex < 4 ? 0 : levelIndex < 8 ? 1 : 2;
+    const steps = [[2, 3, 4, 5, 10], [5, 10, 20, 25, 50], [10, 100, 100, 1000]][tier];
+    const types = tier === 0 ? [0, 1, 5] : [0, 1, 3, 5];
+    const patternType = types[randInt(0, types.length - 1)];
+    let fullSeq = [], hint = "", isNumeric = true, unit = null;
+
+    if (patternType === 0) {
+        const step = steps[randInt(0, steps.length - 1)];
+        const start = [randInt(1, 50), randInt(10, 300), randInt(100, 3000)][tier];
+        for (let i = 0; i < 5; i++) fullSeq.push(start + i * step);
+        unit = step;
+        hint = `Sayılar her adımda ${step} artıyor (+${step}).`;
+    } else if (patternType === 1) {
+        const step = steps[randInt(0, steps.length - 1)];
+        const start = 4 * step + [randInt(5, 40), randInt(20, 200), randInt(100, 3000)][tier];
+        for (let i = 0; i < 5; i++) fullSeq.push(start - i * step);
+        unit = step;
+        hint = `Sayılar her adımda ${step} azalıyor (-${step}).`;
+    } else if (patternType === 3) {
+        const addStep = randInt(3, 9), subStep = randInt(1, addStep - 2);
+        let val = randInt(10, 90);
+        fullSeq.push(val);
+        for (let i = 0; i < 4; i++) {
+            val = (i % 2 === 0) ? val + addStep : val - subStep;
+            fullSeq.push(val);
+        }
+        hint = `Önce +${addStep} artıyor, sonra -${subStep} azalıyor. Bu iki adım sürekli tekrar ediyor.`;
+    } else {
+        isNumeric = false;
+        const p = shuffle(spaceSymbols).slice(0, 3);
+        if (randInt(0, 1) === 0) {
+            fullSeq = [p[0], p[1], p[2], p[0], p[1], p[2]];
+            hint = `${p[0]} - ${p[1]} - ${p[2]} üçlüsü tekrarlanıyor.`;
+        } else {
+            fullSeq = [p[0], p[0], p[1], p[0], p[0], p[1]];
+            hint = `İki ${p[0]} ve bir ${p[1]} grubu tekrarlanıyor.`;
+        }
+    }
+
+    const hideIndex = Math.random() < 0.72 ? fullSeq.length - 1 : randInt(2, fullSeq.length - 1);
+    const answer = fullSeq[hideIndex];
+    const displaySeq = fullSeq.map((item, idx) => idx === hideIndex ? "?" : String(item));
+    const options = isNumeric ? generateNumberOptions(answer, unit) : generateSymbolOptions(answer, spaceSymbols);
+    const prompt = isNumeric ? '🔢 Örüntünün kuralını bul ve ? yerine gelecek sayıyı seç:' : '🔷 Örüntünün kuralını bul ve ? yerine gelecek şekli seç:';
+    return { seq: displaySeq, answer: String(answer), options, hint, prompt };
+}
+
+const ALPHABET = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".split("");
+const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const SEASONS = ["İlkbahar", "Yaz", "Sonbahar", "Kış"];
+const COLORS = ["🔴", "🟡", "🔵", "🟢", "🟣", "🟠"];
+const ODD_GROUPS = [
+    { name: "mevsim", items: ["İlkbahar", "Yaz", "Sonbahar", "Kış"] },
+    { name: "meyve", items: ["Elma", "Armut", "Kiraz", "Çilek", "Muz", "Üzüm"] },
+    { name: "sebze", items: ["Havuç", "Domates", "Patlıcan", "Biber", "Soğan", "Ispanak"] },
+    { name: "hayvan", items: ["Kedi", "Köpek", "At", "Koyun", "Kuş", "Balık"] },
+    { name: "taşıt", items: ["Uçak", "Gemi", "Araba", "Bisiklet", "Tren", "Roket"] },
+    { name: "meslek", items: ["Doktor", "Öğretmen", "Mühendis", "Çiftçi", "Aşçı", "Terzi"] }
+];
+// 4. sınıf Fen (Dünya'mızı Keşfedelim, Kuvvetin Etkileri, Maddenin Değişimi, Besinlerimiz), Türkçe ve Sosyal Bilgiler düzeyi
+const TRIVIA = [
+    { e: "🌍", q: "Dünya kendi ekseni etrafında dönerken ne oluşur?", a: "Gece ve gündüz", w: ["Mevsimler", "Yıl", "Yağmur"], h: "Dünya'nın bir yüzü Güneş'e dönükken diğer yüzü karanlıkta kalır." },
+    { e: "🍂", q: "Dünya'nın Güneş etrafındaki hareketi sonucunda ne oluşur?", a: "Mevsimler", w: ["Gece ve gündüz", "Gökkuşağı", "Deprem"], h: "Dünya'nın Güneş etrafında dolanmasıyla mevsimler değişir." },
+    { e: "📅", q: "Dünya'nın Güneş etrafında bir tam dolanımı ne kadar sürer?", a: "1 yıl", w: ["1 gün", "1 hafta", "1 ay"], h: "Bu süre yaklaşık 365 gündür." },
+    { e: "🌦️", q: "Bir yılda kaç mevsim vardır?", a: "4", w: ["2", "3", "6"], h: "İlkbahar, yaz, sonbahar ve kış." },
+    { e: "🔄", q: "Dünya'nın kaç türlü hareketi vardır?", a: "2", w: ["1", "3", "4"], h: "Biri dönme, diğeri dolanma hareketi." },
+    { e: "🧲", q: "Mıknatıs hangisini çeker?", a: "Demir çivi", w: ["Plastik kaşık", "Tahta kalem", "Cam bardak"], h: "Mıknatıs demir gibi bazı maddeleri çeker." },
+    { e: "🧊", q: "Buz ısıtılırsa ne olur?", a: "Erir", w: ["Donar", "Sertleşir", "Kırılır"], h: "Katı hâlden sıvı hâle geçer." },
+    { e: "🥗", q: "Hangisi sağlıklı bir besindir?", a: "Elma", w: ["Cips", "Gazlı içecek", "Şekerleme"], h: "Meyve ve sebzeler vitamin içerir." },
+    { e: "👨‍🚀", q: "Roketle uzaya giden insanlara ne denir?", a: "Astronot", w: ["Pilot", "Kaptan", "Denizci"], h: "Uzay yolcusu anlamına gelir." },
+    { e: "↔️", q: "'Uzak' sözcüğünün zıt anlamlısı hangisidir?", a: "Yakın", w: ["Uzun", "Geniş", "Büyük"], h: "Birbirinin tersi anlamına gelen sözcükler." },
+    { e: "🌤️", q: "'Aydınlık' sözcüğünün zıt anlamlısı hangisidir?", a: "Karanlık", w: ["Parlak", "Sıcak", "Güzel"], h: "Gün ışığı yokken ortam nasıl olur?" },
+    { e: "🏛️", q: "Türkiye'nin başkenti neresidir?", a: "Ankara", w: ["İstanbul", "İzmir", "Bursa"], h: "Atatürk 1923'te burayı başkent yaptı." },
+    { e: "🇹🇷", q: "Cumhuriyet hangi tarihte ilan edildi?", a: "29 Ekim 1923", w: ["23 Nisan 1920", "30 Ağustos 1922", "10 Kasım 1938"], h: "Her yıl 29 Ekim'de Cumhuriyet Bayramı kutlanır." }
+];
+
+function finishSeq(fullSeq, pool, hint, prompt, small) {
+    const hideIndex = Math.random() < 0.72 ? fullSeq.length - 1 : randInt(2, fullSeq.length - 1);
+    const answer = fullSeq[hideIndex];
+    return {
+        seq: fullSeq.map((x, i) => i === hideIndex ? "?" : x),
+        answer, options: generateSymbolOptions(answer, pool),
+        hint, prompt, small, boardSmall: small
+    };
+}
+
+function buildOtherQuestion() {
+    const t = randInt(0, 7);
+    if (t === 0) {
+        const step = randInt(1, 2), start = randInt(0, ALPHABET.length - 1 - 4 * step);
+        const seq = [0, 1, 2, 3, 4].map(i => ALPHABET[start + i * step]);
+        return finishSeq(seq, ALPHABET, `Harfler alfabede her adımda ${step} harf ilerliyor.`, '🔤 Harf örüntüsü! ? yerine hangi harf gelir?', false);
+    }
+    if (t === 1) {
+        const step = randInt(1, 2), start = randInt(0, 6);
+        const seq = [0, 1, 2, 3, 4].map(i => DAYS[(start + i * step) % 7]);
+        return finishSeq(seq, DAYS, `Günler her adımda ${step} gün ilerliyor. Pazar'dan sonra yine Pazartesi gelir.`, '📅 Haftanın günleri! ? yerine hangi gün gelir?', true);
+    }
+    if (t === 2) {
+        const step = randInt(1, 2), start = randInt(0, 11);
+        const seq = [0, 1, 2, 3, 4].map(i => MONTHS[(start + i * step) % 12]);
+        return finishSeq(seq, MONTHS, `Aylar her adımda ${step} ay ilerliyor. Aralık'tan sonra yine Ocak gelir.`, '🗓️ Yılın ayları! ? yerine hangi ay gelir?', true);
+    }
+    if (t === 3) {
+        const start = randInt(0, 3);
+        const seq = [0, 1, 2, 3, 4, 5].map(i => SEASONS[(start + i) % 4]);
+        return finishSeq(seq, SEASONS, "Mevsimler sırayla tekrar eder: İlkbahar, Yaz, Sonbahar, Kış.", '🍂 Mevsimler! ? yerine hangisi gelir?', true);
+    }
+    if (t === 4) {
+        const dec = Math.random() < 0.4, step = randInt(1, 2);
+        const icon = ["⭐", "🟦", "🔺", "🟢", "🚀"][randInt(0, 4)];
+        const first = dec ? 4 * step + 1 + randInt(0, 1) : randInt(1, 2);
+        const counts = [0, 1, 2, 3, 4].map(i => dec ? first - i * step : first + i * step);
+        const ans = counts[4];
+        const cand = shuffle([ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter(c => c >= 1 && c !== ans)).slice(0, 3);
+        const opts = shuffle([ans, ...cand]).map(c => icon.repeat(c));
+        return { seq: [...counts.slice(0, 4).map(c => icon.repeat(c)), "?"], answer: icon.repeat(ans), options: opts,
+            hint: `Her adımda ${step} tane ${dec ? 'eksiliyor' : 'artıyor'}.`, prompt: '🔷 Şekil örüntüsü! ? yerine kaç şekil gelir?', small: true, boardSmall: true };
+    }
+    if (t === 5) {
+        const tmpl = ["AB", "AAB", "ABB", "ABC", "AABB"][randInt(0, 4)];
+        const picks = shuffle(COLORS).slice(0, 3);
+        const unit = tmpl.split("").map(c => picks[c.charCodeAt(0) - 65]);
+        const seq = [];
+        for (let i = 0; i < 7; i++) seq.push(unit[i % unit.length]);
+        return finishSeq(seq, COLORS, `${unit.join(" ")} grubu tekrar ediyor.`, '🎨 Renk örüntüsü! ? yerine hangi renk gelir?', false);
+    }
+    if (t === 6) {
+        const [g, h] = shuffle(ODD_GROUPS);
+        const items = shuffle(g.items).slice(0, 3);
+        const odd = shuffle(h.items)[0];
+        const seq = shuffle([...items, odd]);
+        return { seq, answer: odd, options: shuffle(seq), hint: `Üçü de ${g.name}, biri değil.`, prompt: '🧩 Hangisi diğerlerinden farklı?', small: true, boardSmall: true };
+    }
+    const tr = TRIVIA[randInt(0, TRIVIA.length - 1)];
+    return { seq: [tr.e], answer: tr.a, options: shuffle([tr.a, ...tr.w]), hint: tr.h, prompt: '🌟 ' + tr.q, small: true, boardSmall: false };
+}
+
+function buildQuestion(levelIndex) {
+    return Math.random() < 0.4 ? buildMathQuestion(levelIndex) : buildOtherQuestion();
+}
+
+function getNextQuestion(levelIndex) {
+    for (let a = 0; a < 15; a++) {
+        const c = buildQuestion(levelIndex);
+        const sig = c.seq.join("|") + "::" + c.answer;
+        if (!recentSignatures.has(sig)) { recentSignatures.add(sig); return c; }
+    }
+    return buildQuestion(levelIndex);
+}
+
+function selectMode(mode) {
+    gameMode = mode;
+    document.getElementById('mode-solo-btn').classList.toggle('selected', mode === 'solo');
+    document.getElementById('mode-team-btn').classList.toggle('selected', mode === 'team');
+    document.getElementById('team-inputs').classList.toggle('hidden', mode !== 'team');
+}
+
+function startGame() {
+    currentLevel = 0; score = 0; lives = 3;
+    activeTeam = 'A'; questionStarter = 'A';
+    teamScores = { A: 0, B: 0 };
+    teamLives = { A: 3, B: 3 };
+    isLocked = false;
+    recentSignatures.clear();
+
+    teamNames.A = document.getElementById('input-team-a').value.trim() || 'A Takımı';
+    teamNames.B = document.getElementById('input-team-b').value.trim() || 'B Takımı';
+
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.add('hidden');
+    document.getElementById('play-screen').classList.remove('hidden');
+
+    const isTeam = gameMode === 'team';
+    document.getElementById('teams-panel').classList.toggle('hidden', !isTeam);
+    document.getElementById('score-display').classList.toggle('hidden', isTeam);
+    document.getElementById('lives-display').classList.toggle('hidden', isTeam);
+
+    updateHUD();
+    loadQuestion();
+}
+
+function backToMenu() {
+    document.getElementById('end-screen').classList.add('hidden');
+    document.getElementById('play-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+}
+
+// completed = tamamlanan bölüm sayısı (roket ilerlemesi için)
+function updateHUD(completed = currentLevel) {
+    document.getElementById('level-display').textContent = `Bölüm: ${Math.min(currentLevel + 1, TOTAL_LEVELS)} / ${TOTAL_LEVELS}`;
+
+    const progress = (completed / TOTAL_LEVELS) * 100;
+    document.getElementById('progress-fill').style.width = `${progress}%`;
+    document.getElementById('rocket-icon').style.left = `${progress}%`;
+
+    if (gameMode === 'solo') {
+        document.getElementById('score-display').textContent = `Puan: ${score}`;
+        document.getElementById('lives-display').textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+    } else {
+        document.getElementById('team-a-label').textContent = `🅰️ ${teamNames.A}`;
+        document.getElementById('team-b-label').textContent = `🅱️ ${teamNames.B}`;
+        document.getElementById('team-a-score').textContent = `Puan: ${teamScores.A}`;
+        document.getElementById('team-b-score').textContent = `Puan: ${teamScores.B}`;
+        document.getElementById('team-a-lives').textContent = "❤️".repeat(teamLives.A) + "🖤".repeat(3 - teamLives.A);
+        document.getElementById('team-b-lives').textContent = "❤️".repeat(teamLives.B) + "🖤".repeat(3 - teamLives.B);
+        document.getElementById('turn-pill').textContent = `Sıra: ${teamNames[activeTeam]}`;
+        document.getElementById('team-a-card').className = 'team-card' + (activeTeam === 'A' ? ' active-a' : '');
+        document.getElementById('team-b-card').className = 'team-card' + (activeTeam === 'B' ? ' active-b' : '');
+    }
+}
+
+function loadQuestion() {
+    isLocked = false;
+    questionAttempts = 0;
+    hintUsed = false;
+    questionStarter = activeTeam;
+    currentQuestion = getNextQuestion(currentLevel);
+
+    const board = document.getElementById('pattern-board');
+    const grid = document.getElementById('options-grid');
+    const feedback = document.getElementById('feedback-bar');
+    board.innerHTML = '';
+    grid.innerHTML = '';
+    feedback.textContent = '';
+    feedback.style.color = '#ffffff';
+    document.getElementById('question-text').textContent = currentQuestion.prompt;
+
+    currentQuestion.seq.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'pattern-item' + (item === '?' ? ' target' : '') + (currentQuestion.boardSmall ? ' small' : '');
+        div.textContent = item;
+        if (item === '?') div.id = 'target-box';
+        board.appendChild(div);
+    });
+
+    currentQuestion.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn' + (currentQuestion.small ? ' small' : '');
+        btn.textContent = opt;
+        btn.addEventListener('click', () => checkAnswer(opt, btn));
+        grid.appendChild(btn);
+    });
+}
+
+function advanceLevel() {
+    currentLevel++;
+    if (gameMode === 'team') {
+        // Sıra her soruda, soruya başlayan takımın tersine geçer
+        activeTeam = questionStarter === 'A' ? 'B' : 'A';
+    }
+    if (currentLevel < TOTAL_LEVELS) {
+        updateHUD();
+        loadQuestion();
+    } else {
+        updateHUD(TOTAL_LEVELS);
+        endGame(true);
+    }
+}
+
+function revealAnswer() {
+    const box = document.getElementById('target-box');
+    if (box) {
+        box.textContent = currentQuestion.answer;
+        box.classList.remove('target');
+        box.classList.add('correct-anim');
+    } else {
+        document.querySelectorAll('.pattern-item').forEach(el => {
+            if (el.textContent === currentQuestion.answer) el.classList.add('correct-anim');
+        });
+    }
+    document.querySelectorAll('.option-btn').forEach(b => {
+        if (b.textContent === currentQuestion.answer) b.classList.add('right');
+    });
+}
+
+function checkAnswer(selected, btn) {
+    if (isLocked || !currentQuestion) return;
+    const feedback = document.getElementById('feedback-bar');
+
+    if (selected === currentQuestion.answer) {
+        isLocked = true;
+        playSound('correct');
+        const points = hintUsed ? 50 : 100;
+        feedback.style.color = '#2ed573';
+
+        if (gameMode === 'solo') {
+            score += points;
+            feedback.textContent = `🎉 Harika! +${points} puan. Yeni örüntü yükleniyor...`;
+        } else {
+            teamScores[activeTeam] += points;
+            feedback.textContent = `🎉 ${teamNames[activeTeam]} +${points} puan kazandı! Sıra diğer takımda...`;
+        }
+
+        updateHUD(currentLevel + 1);   // roket doğru cevapta bir adım ilerler
+        revealAnswer();
+        setTimeout(advanceLevel, 1250);
+        return;
+    }
+
+    playSound('wrong');
+    btn.classList.add('wrong');
+    btn.disabled = true;
+
+    if (gameMode === 'solo') {
+        lives--;
+        updateHUD();
+        feedback.style.color = '#ff4757';
+        feedback.textContent = '❌ Yanlış parça! Kuralı tekrar kontrol et.';
+        if (lives <= 0) {
+            isLocked = true;
+            setTimeout(() => endGame(false), 1000);
+        }
+        return;
+    }
+
+    const failing = activeTeam;
+    const other = failing === 'A' ? 'B' : 'A';
+    teamLives[failing] = Math.max(0, teamLives[failing] - 1);
+    questionAttempts++;
+
+    if (teamLives[failing] <= 0) {
+        isLocked = true;
+        updateHUD();
+        feedback.style.color = '#ff4757';
+        feedback.textContent = `❌ ${teamNames[failing]} tüm canlarını kaybetti!`;
+        setTimeout(() => endGame(false), 1150);
+        return;
+    }
+
+    if (questionAttempts === 1) {
+        activeTeam = other;
+        updateHUD();
+        feedback.style.color = '#fbbf24';
+        feedback.textContent = `❌ ${teamNames[failing]} bilemedi! İkinci şans ${teamNames[other]} takımında!`;
+    } else {
+        isLocked = true;
+        updateHUD(currentLevel + 1);
+        revealAnswer();
+        feedback.style.color = '#ff4757';
+        feedback.textContent = `İki takım da bilemedi! Doğru cevap: ${currentQuestion.answer}`;
+        setTimeout(advanceLevel, 1600);
+    }
+}
+
+function showHint() {
+    if (!currentQuestion || isLocked) return;
+    hintUsed = true;
+    const feedback = document.getElementById('feedback-bar');
+    feedback.style.color = '#ffd700';
+    feedback.textContent = `💡 İpucu: ${currentQuestion.hint}`;
+}
+
+function endGame(completed) {
+    document.getElementById('play-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+    const title = document.getElementById('end-title');
+    const summary = document.getElementById('end-summary');
+    const emoji = document.getElementById('end-emoji');
+
+    if (gameMode === 'solo') {
+        if (completed) {
+            playSound('win');
+            emoji.textContent = '🏆🚀';
+            title.textContent = 'GÖREV TAMAMLANDI!';
+            summary.textContent = `Tüm uzay şifrelerini çözdün! Toplam Puanın: ${score}`;
+        } else {
+            playSound('wrong');
+            emoji.textContent = '🛸💫';
+            title.textContent = 'YAKIT TÜKENDİ!';
+            summary.textContent = `Bölüm ${currentLevel + 1}'e kadar ulaştın. Toplam Puanın: ${score}`;
+        }
+        return;
+    }
+
+    // Takım modu: önce puan, eşitse kalan cana bakılır
+    let winner = null;
+    if (teamScores.A > teamScores.B) winner = 'A';
+    else if (teamScores.B > teamScores.A) winner = 'B';
+    else if (teamLives.A > teamLives.B) winner = 'A';
+    else if (teamLives.B > teamLives.A) winner = 'B';
+
+    playSound(winner || completed ? 'win' : 'wrong');
+    emoji.textContent = '🏆⚔️🚀';
+    title.textContent = winner
+        ? `${winner === 'A' ? '🅰️' : '🅱️'} ${teamNames[winner].toUpperCase()} KAZANDI!`
+        : 'DOSTLUK KAZANDI! (BERABERE)';
+    summary.textContent = `${teamNames.A}: ${teamScores.A} Puan  |  ${teamNames.B}: ${teamScores.B} Puan`;
+}
+
+document.getElementById('mode-solo-btn').addEventListener('click', () => selectMode('solo'));
+document.getElementById('mode-team-btn').addEventListener('click', () => selectMode('team'));
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('restart-btn').addEventListener('click', backToMenu);
+document.getElementById('hint-btn').addEventListener('click', showHint);
+</script>
+</body>
+</html>
